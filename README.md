@@ -2,7 +2,7 @@
 
 Zarrachalardan yasalgan animatsion "xat" sayti: konvert → aylanma galaktika → ism → atirgul.
 
-Ism: **Charos**.
+Ism: **Shahlo**.
 
 ## Tugmalar
 - **QR** — saytning QR kodi
