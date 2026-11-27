@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin panel — Sevgi xat</title>
+<meta name="theme-color" content="#0b0710">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛠️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0b0710;--card:#140d19;--line:rgba(255,190,220,.16);--text:#f6e9ef;--muted:#b9a2ad;--accent:#ff6fa8;--accent2:#ffb3d1;--ok:#5be3a6;--err:#ff6b6b}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font:14px/1.5 Inter,system-ui,sans-serif;color:var(--text);min-height:100vh;
+    background:radial-gradient(1200px 700px at 80% -10%,rgba(160,60,140,.25),transparent 60%),radial-gradient(900px 600px at -10% 110%,rgba(70,60,190,.22),transparent 60%),var(--bg)}
+  .wrap{max-width:880px;margin:0 auto;padding:28px 18px 120px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+  .brand{display:flex;align-items:baseline;gap:10px}
+  .brand h1{font:400 38px/1 'Great Vibes',cursive;color:var(--accent2)}
+  .brand span{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{font:600 13px/1 Inter,sans-serif;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);
+    padding:11px 16px;border-radius:12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:.2s}
+  .btn:hover{border-color:rgba(255,170,210,.45);background:rgba(255,255,255,.07)}
+  .btn.primary{background:linear-gradient(135deg,#ff6fa8,#c04fd6);border-color:transparent;color:#fff;box-shadow:0 8px 24px rgba(255,90,170,.3)}
+  .btn.primary:hover{filter:brightness(1.08)}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px}
+  .card h2{font-size:15px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+  .card p.hint{color:var(--muted);font-size:12.5px;margin-bottom:14px}
+  label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:12px 0 6px;letter-spacing:.02em}
+  input[type=text],input[type=url],input[type=password],textarea{width:100%;background:#0b070e;border:1px solid var(--line);border-radius:12px;
+    color:var(--text);font:14px/1.5 Inter,sans-serif;padding:11px 13px;outline:none;transition:.2s}
+  input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,111,168,.15)}
+  textarea{min-height:210px;resize:vertical}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:640px){.grid2{grid-template-columns:1fr}}
+  .qr-wrap{display:grid;grid-template-columns:1fr 210px;gap:18px;align-items:start}
+  @media (max-width:640px){.qr-wrap{grid-template-columns:1fr}}
+  .qr-prev{background:#fff;border-radius:16px;padding:12px;text-align:center}
+  .qr-prev svg{width:100%;height:auto;display:block}
+  .qr-prev .t{font:400 26px/1 'Great Vibes',cursive;color:#c2185b;margin-bottom:6px}
+  .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  @media (max-width:640px){.seg{grid-template-columns:1fr 1fr}}
+  .seg label{margin:0;cursor:pointer}
+  .seg input{display:none}
+  .seg .opt{border:1px solid var(--line);border-radius:12px;padding:11px;text-align:center;font-size:13px;color:var(--text);font-weight:600;transition:.2s}
+  .seg input:checked + .opt{border-color:var(--accent);background:rgba(255,111,168,.12);box-shadow:0 0 0 3px rgba(255,111,168,.12)}
+  .seg .opt small{display:block;font-weight:400;color:var(--muted);font-size:11px;margin-top:2px}
+  .pane{margin-top:14px;display:none}
+  .pane.show{display:block}
+  .drop{border:1.5px dashed rgba(255,170,210,.35);border-radius:14px;padding:22px;text-align:center;color:var(--muted);cursor:pointer;transition:.2s}
+  .drop:hover,.drop.over{border-color:var(--accent);background:rgba(255,111,168,.06);color:var(--text)}
+  .bar{height:6px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin-top:12px;display:none}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff6fa8,#c04fd6);transition:width .2s}
+  audio{width:100%;margin-top:12px;height:40px}
+  .cur{margin-top:10px;font-size:12.5px;color:var(--muted);word-break:break-all}
+  .savebar{position:fixed;left:0;right:0;bottom:0;padding:14px 18px calc(14px + env(safe-area-inset-bottom));
+    background:rgba(11,7,16,.86);backdrop-filter:blur(12px);border-top:1px solid var(--line);z-index:10}
+  .savebar .in{max-width:880px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .status{font-size:13px;color:var(--muted)}
+  .status.ok{color:var(--ok)} .status.err{color:var(--err)}
+  #login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+  #login .card{width:min(380px,100%);text-align:center;padding:28px}
+  #login h1{font:400 44px/1 'Great Vibes',cursive;color:var(--accent2);margin-bottom:6px}
+  #login p{color:var(--muted);font-size:13px;margin-bottom:18px}
+  #login .btn{width:100%;justify-content:center;margin-top:12px}
+  .err-msg{color:var(--err);font-size:12.5px;margin-top:10px;min-height:18px}
+  .counter{font-size:11.5px;color:var(--muted);margin-top:6px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<section id="login">
+  <form class="card" id="loginForm" autocomplete="on">
+    <h1>Admin panel</h1>
+    <p>Sevgi xat sozlamalariga kirish uchun parolni kiriting</p>
+    <input type="password" id="pw" placeholder="Parol" autocomplete="current-password" required>
+    <button class="btn primary" type="submit" id="loginBtn">Kirish</button>
+    <div class="err-msg" id="loginErr"></div>
+  </form>
+</section>
+
+<main class="wrap" id="panel" hidden>
+  <header>
+    <div class="brand"><h1>Sevgi xat</h1><span>Admin panel</span></div>
+    <div class="row">
+      <a class="btn" href="/" target="_blank" rel="noopener">↗ Saytni ochish</a>
+      <button class="btn" id="logout">Chiqish</button>
+    </div>
+  </header>
+
+  <div class="card">
+    <h2>💌 Ismlar</h2>
+    <p class="hint">Saytda chiqadigan ism va oxiridagi imzo.</p>
+    <div class="grid2">
+      <div><label for="name">Kimga (qizning ismi)</label><input type="text" id="name" maxlength="30" placeholder="Masalan: Shahlo"></div>
+      <div><label for="signature">Kimdan (imzo)</label><input type="text" id="signature" maxlength="30" placeholder="Masalan: Jasur"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>✨ Shirin so'zlar</h2>
+    <p class="hint">Har bir qatorga bitta gap yozing. Ular atirguldan keyin birin-ketin chiqadi, oxirgisi ekranda qoladi.</p>
+    <textarea id="messages" spellcheck="false"></textarea>
+    <div class="counter" id="msgCount"></div>
+  </div>
+
+  <div class="card">
+    <h2>🔳 QR kod</h2>
+    <p class="hint">QR kod qaysi manzilga olib borishini va ustidagi yozuvni tanlang. Bo'sh qoldirsangiz — sayt manzili ishlatiladi.</p>
+    <div class="qr-wrap">
+      <div>
+        <label for="qrUrl">QR havolasi</label>
+        <input type="url" id="qrUrl" placeholder="https://sevgi-xat.vercel.app">
+        <label for="qrTitle">QR ustidagi yozuv</label>
+        <input type="text" id="qrTitle" maxlength="40" placeholder="Masalan: Shahlo uchun">
+        <div class="row" style="margin-top:14px">
+          <button class="btn" id="qrDownload" type="button">⬇ PNG yuklab olish</button>
+        </div>
+      </div>
+      <div class="qr-prev"><div class="t" id="qrPrevTitle"></div><div id="qrPrev"></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🎵 Musiqa</h2>
+    <p class="hint">Konvert ochilganda chaladigan musiqa. "♥ Ovoz" tugmasi uni yoqib-o'chiradi.</p>
+    <div class="seg" id="musicSeg">
+      <label><input type="radio" name="music" value="builtin"><div class="opt">Standart<small>musiqa qutisi</small></div></label>
+      <label><input type="radio" name="music" value="file"><div class="opt">Fayl yuklash<small>mp3, m4a, ogg</small></div></label>
+      <label><input type="radio" name="music" value="url"><div class="opt">Havola<small>mp3 linki</small></div></label>
+      <label><input type="radio" name="music" value="none"><div class="opt">Musiqasiz<small>ovoz yo'q</small></div></label>
+    </div>
+    <div class="pane" id="pane-file">
+      <div class="drop" id="drop">🎧 Musiqa faylini shu yerga tashlang yoki <b>tanlash uchun bosing</b><br><small>25 MB gacha · mp3, m4a, ogg, wav</small></div>
+      <input type="file" id="file" accept="audio/*" hidden>
+      <div class="bar" id="bar"><i></i></div>
+    </div>
+    <div class="pane" id="pane-url">
+      <label for="musicUrl">Musiqa havolasi (to'g'ridan-to'g'ri .mp3 fayl)</label>
+      <input type="url" id="musicUrl" placeholder="https://.../qoshiq.mp3">
+    </div>
+    <div class="cur" id="musicCur"></div>
+    <audio id="player" controls preload="none" hidden></audio>
+  </div>
+</main>
+
+<div class="savebar" id="savebar" hidden>
+  <div class="in">
+    <div class="status" id="status">O'zgarishlar saqlanmagan bo'lishi mumkin</div>
+    <button class="btn primary" id="save">💾 Saqlash</button>
+  </div>
+</div>
+
+<script src="/vendor/qrcode.js"></script>
+<script type="module">
+const $ = id => document.getElementById(id);
+let PW = sessionStorage.getItem('adminPw') || '';
+let musicFile = { url: '', name: '' };
+let dirty = false;
+
+function setStatus(text, cls = ''){ const s = $('status'); s.textContent = text; s.className = 'status ' + cls; }
+function markDirty(){ dirty = true; setStatus('Saqlanmagan o\'zgarishlar bor'); }
+
+/* ---------- login ---------- */
+async function tryLogin(pw){
+  const r = await fetch('/api/login', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({password: pw})});
+  return r.ok;
+}
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('loginBtn').disabled = true; $('loginErr').textContent = '';
+  const pw = $('pw').value;
+  try {
+    if (await tryLogin(pw)){ PW = pw; sessionStorage.setItem('adminPw', pw); await openPanel(); }
+    else $('loginErr').textContent = "Parol noto'g'ri";
+  } catch { $('loginErr').textContent = "Tarmoq xatosi, qayta urinib ko'ring"; }
+  $('loginBtn').disabled = false;
+});
+$('logout').addEventListener('click', () => { sessionStorage.removeItem('adminPw'); location.reload(); });
+
+async function openPanel(){
+  const r = await fetch('/api/config', {cache:'no-store'});
+  const c = await r.json();
+  fill(c);
+  $('login').hidden = true; $('panel').hidden = false; $('savebar').hidden = false;
+  setStatus(c.updatedAt ? 'Oxirgi saqlangan: ' + new Date(c.updatedAt).toLocaleString('uz-UZ') : 'Hozircha standart sozlamalar');
+  dirty = false;
+}
+
+/* ---------- form ---------- */
+function fill(c){
+  $('name').value = c.name || '';
+  $('signature').value = c.signature ?? '';
+  $('messages').value = (c.messages || []).join('\n');
+  $('qrUrl').value = (c.qr && c.qr.url) || '';
+  $('qrTitle').value = (c.qr && c.qr.title) || '';
+  const mu = c.music || {type:'builtin'};
+  if (mu.type === 'file'){ musicFile = {url: mu.url, name: mu.name || ''}; }
+  if (mu.type === 'url'){ $('musicUrl').value = mu.url; }
+  document.querySelector(`input[name=music][value="${mu.type}"]`).checked = true;
+  updateMusicUI(); updateQR(); countMsgs();
+}
+function collect(){
+  const type = document.querySelector('input[name=music]:checked').value;
+  const music = type === 'file' ? {type, url: musicFile.url, name: musicFile.name}
+              : type === 'url' ? {type, url: $('musicUrl').value.trim(), name: ''}
+              : {type, url: '', name: ''};
+  return {
+    name: $('name').value.trim(),
+    signature: $('signature').value.trim(),
+    messages: $('messages').value.split('\n').map(s => s.trim()).filter(Boolean),
+    qr: { url: $('qrUrl').value.trim(), title: $('qrTitle').value.trim() },
+    music
+  };
+}
+function countMsgs(){
+  const n = $('messages').value.split('\n').filter(s => s.trim()).length;
+  $('msgCount').textContent = `${n} ta gap (eng ko'pi 20)`;
+}
+for (const id of ['name','signature','messages','qrUrl','qrTitle','musicUrl']) $(id).addEventListener('input', () => { markDirty(); updateQR(); countMsgs(); if (id==='musicUrl') updateMusicUI(); });
+
+/* ---------- QR ---------- */
+function siteUrl(){ return location.origin + '/'; }
+function qrMatrix(text){ const q = qrcode(0, 'M'); q.addData(text); q.make(); return q; }
+function qrSvg(text){
+  const q = qrMatrix(text), n = q.getModuleCount(), m = 2, t = n + m*2; let d = '';
+  for (let y=0;y<n;y++) for (let x=0;x<n;x++) if (q.isDark(y,x)) d += `M${x+m} ${y+m}h1v1h-1z`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${t} ${t}" shape-rendering="crispEdges"><rect width="${t}" height="${t}" fill="#fff"/><path d="${d}" fill="#2a0f1e"/></svg>`;
+}
+function qrTarget(){ const u = $('qrUrl').value.trim(); return /^https?:\/\//i.test(u) ? u : siteUrl(); }
+function qrTitleText(){ return $('qrTitle').value.trim() || `${$('name').value.trim() || 'Sen'} uchun`; }
+function updateQR(){
+  $('qrPrevTitle').textContent = qrTitleText();
+  try { $('qrPrev').innerHTML = qrSvg(qrTarget()); } catch { $('qrPrev').textContent = 'Havola juda uzun'; }
+}
+$('qrDownload').addEventListener('click', async () => {
+  await document.fonts.load("80px 'Great Vibes'").catch(()=>{});
+  const q = qrMatrix(qrTarget()), n = q.getModuleCount(), cell = 24, pad = 4*cell, top = 150, bottom = 90;
+  const W = n*cell + pad*2, H = W + top + bottom - pad;
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0,0,W,H);
+  x.fillStyle = '#c2185b'; x.font = "96px 'Great Vibes', cursive"; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText(qrTitleText(), W/2, top/2 + 20);
+  x.fillStyle = '#2a0f1e';
+  for (let r=0;r<n;r++) for (let k=0;k<n;k++) if (q.isDark(r,k)) x.fillRect(pad + k*cell, top + r*cell, cell, cell);
+  x.fillStyle = '#7a3b5c'; x.font = '600 34px Inter, sans-serif';
+  x.fillText(qrTarget().replace(/^https?:\/\//,'').replace(/\/$/,''), W/2, top + n*cell + bottom/2 + 10);
+  const a = document.createElement('a'); a.download = 'qr-kod.png'; a.href = c.toDataURL('image/png'); a.click();
+});
+
+/* ---------- music ---------- */
+function updateMusicUI(){
+  const type = document.querySelector('input[name=music]:checked').value;
+  $('pane-file').classList.toggle('show', type === 'file');
+  $('pane-url').classList.toggle('show', type === 'url');
+  const p = $('player');
+  let src = '', cur = '';
+  if (type === 'file' && musicFile.url){ src = musicFile.url; cur = 'Joriy fayl: ' + (musicFile.name || musicFile.url.split('/').pop()); }
+  if (type === 'url' && /^https?:\/\//.test($('musicUrl').value.trim())){ src = $('musicUrl').value.trim(); cur = 'Tinglab ko\'ring — chalmasa, havola to\'g\'ridan-to\'g\'ri audio fayl emas.'; }
+  if (type === 'builtin') cur = 'Saytning o\'zidagi yumshoq musiqa qutisi kuyi chaladi.';
+  if (type === 'none') cur = 'Saytda musiqa bo\'lmaydi, "♥ Ovoz" tugmasi yashiriladi.';
+  if (type === 'file' && !musicFile.url) cur = 'Hali fayl yuklanmagan.';
+  $('musicCur').textContent = cur;
+  if (src){ if (p.getAttribute('src') !== src) p.src = src; p.hidden = false; } else { p.pause(); p.removeAttribute('src'); p.hidden = true; }
+}
+document.querySelectorAll('input[name=music]').forEach(r => r.addEventListener('change', () => { markDirty(); updateMusicUI(); }));
+
+const drop = $('drop');
+drop.addEventListener('click', () => $('file').click());
+drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); if (e.dataTransfer.files[0]) uploadFile(e.dataTransfer.files[0]); });
+$('file').addEventListener('change', e => { if (e.target.files[0]) uploadFile(e.target.files[0]); });
+
+async function uploadFile(file){
+  if (!file.type.startsWith('audio/')) return setStatus('Faqat audio fayl yuklash mumkin', 'err');
+  if (file.size > 25*1024*1024) return setStatus('Fayl 25 MB dan katta', 'err');
+  const bar = $('bar'), fillEl = bar.querySelector('i');
+  bar.style.display = 'block'; fillEl.style.width = '0%';
+  setStatus('Yuklanmoqda: ' + file.name);
+  try {
+    const { upload } = await import('https://esm.sh/@vercel/blob@2.9.0/client');
+    const safe = file.name.replace(/[^\w.\-]+/g, '_').slice(-80);
+    const blob = await upload('music/' + safe, file, {
+      access: 'public', handleUploadUrl: '/api/upload', clientPayload: PW, contentType: file.type,
+      onUploadProgress: ({ percentage }) => { fillEl.style.width = percentage + '%'; }
+    });
+    musicFile = { url: blob.url, name: file.name };
+    fillEl.style.width = '100%';
+    markDirty(); updateMusicUI();
+    setStatus('Fayl yuklandi — endi "Saqlash"ni bosing', 'ok');
+  } catch (e) {
+    console.error(e);
+    setStatus('Yuklab bo\'lmadi: ' + (e.message || 'xato'), 'err');
+  }
+  setTimeout(() => { bar.style.display = 'none'; }, 1500);
+}
+
+/* ---------- save ---------- */
+$('save').addEventListener('click', async () => {
+  const cfg = collect();
+  if (!cfg.name) return setStatus('Ismni kiriting', 'err');
+  if (cfg.music.type === 'file' && !cfg.music.url) return setStatus('Avval musiqa faylini yuklang', 'err');
+  if (cfg.music.type === 'url' && !/^https?:\/\//.test(cfg.music.url)) return setStatus('Musiqa havolasi https:// bilan boshlanishi kerak', 'err');
+  $('save').disabled = true; setStatus('Saqlanmoqda...');
+  try {
+    const r = await fetch('/api/config', {method:'POST', headers:{'content-type':'application/json','x-admin-password':PW}, body: JSON.stringify(cfg)});
+    const d = await r.json().catch(() => ({}));
+    if (r.status === 401){ sessionStorage.removeItem('adminPw'); setStatus('Parol eskirgan, qayta kiring', 'err'); setTimeout(() => location.reload(), 1200); }
+    else if (!r.ok) setStatus(d.error || 'Xato yuz berdi', 'err');
+    else { dirty = false; setStatus('Saqlandi ✓ — saytda darhol ko\'rinadi', 'ok'); }
+  } catch { setStatus('Tarmoq xatosi', 'err'); }
+  $('save').disabled = false;
+});
+addEventListener('beforeunload', e => { if (dirty){ e.preventDefault(); e.returnValue = ''; } });
+
+/* ---------- auto login ---------- */
+if (PW) tryLogin(PW).then(ok => ok ? openPanel() : sessionStorage.removeItem('adminPw')).catch(() => {});
+</script>
+</body>
+</html>
